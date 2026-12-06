@@ -1,0 +1,63 @@
+{
+  "name": "dsh-handoff",
+  "version": "1.2.5",
+  "type": "module",
+  "description": "Human-in-the-loop handoff monitor for multi-agent DeepSeek Harness.",
+  "author": "Yuze_Edward <yuze_edward@163.com>",
+  "license": "Apache-2.0",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "multi-agent",
+    "handoff",
+    "human-in-the-loop"
+  ],
+  "engines": {
+    "dsh": ">=0.2.3-alpha.2"
+  },
+  "main": "./index.js",
+  "scripts": {
+    "test": "node scripts/selftest.mjs && node scripts/routes.test.mjs && node scripts/auto-record.test.mjs && node scripts/attribution.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "store.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "scripts/*.mjs",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "PUBLISHING.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "AUTHORS",
+    "LICENSING.md",
+    "COMMERCIAL.md",
+    "CLA.md",
+    "TRADEMARK.md",
+    "NOTICE",
+    "SIGNING.md",
+    "SECURITY.md",
+    "PUBLIC-KEY.asc"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+    }
+  }
+}

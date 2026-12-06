@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "MAM (Multi-Agent Monitor)",
+    "description": "A header button opens a role-column handoff dialog; 7-day cleanup or keep forever. Restart DSH after install/update.",
+    "detail": "docs/DETAIL.md"
+  }
+}

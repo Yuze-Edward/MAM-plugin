@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "MAM（Multi-Agent Monitor）· 多任务监管器",
+    "description": "在会话标题区增加多任务监管器按钮，点开角色竖列弹框；默认 7 天清理，可长期保留。安装或更新后请重启 DSH。",
+    "detail": "docs/DETAIL.md"
+  }
+}
