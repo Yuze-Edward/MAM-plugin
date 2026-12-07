@@ -115,6 +115,24 @@ function assistantText(message) {
     .join('\n');
 }
 
+function handoffTargetFromText(text) {
+  const match = /```handoff\s*([\s\S]*?)```/i.exec(String(text || ''));
+  if (!match) return null;
+  const firstLine = match[1]
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .find(Boolean);
+  if (!firstLine) return null;
+  const parts = firstLine.match(/^(.+?)\s*(?:→|->)\s*([^·\n]+?)(?:\s*·\s*(.+))?$/);
+  if (!parts) return null;
+  const to = String(parts[2] || '').trim();
+  if (!to) return null;
+  return {
+    to,
+    refId: String(parts[3] || '').trim(),
+  };
+}
+
 async function scanRoles(store, ctx) {
   const roles = new Map();
   const add = (role, source, count = 0) => {
@@ -404,15 +422,20 @@ export function apply(ctx) {
       .trim();
     if (!text) return;
 
+    const target = handoffTargetFromText(text);
+    if (!target) return;
+    const to = canonicalRole(store, target.to);
+    if (!to || to === role) return;
+
     const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const sessionTag = String(session.id || '')
       .replace(/[^A-Za-z0-9]/g, '')
       .slice(-6);
-    const refId = `${role}-${date}-AUTO-${turn}-${sessionTag}`.slice(0, 120);
+    const generatedRefId = `${role}-${date}-AUTO-${turn}-${sessionTag}`.slice(0, 120);
     store.create({
       from: role,
-      to: CHAIRMAN,
-      refId,
+      to,
+      refId: target.refId || generatedRefId,
       content: text,
       source: `自动记录 · ${title || session.id}`,
     });

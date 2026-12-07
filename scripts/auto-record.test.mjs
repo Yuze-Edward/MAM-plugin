@@ -222,16 +222,29 @@ try {
   let hiddenList = (await request('GET', '/x-handoff/list')).data;
   assert.equal(hiddenList.items.length, 0, 'disabled roles must not auto-create cards');
 
-  const events = turnEvents(1, 'FSE 完成了登录页改造，结果已放在 dist。');
+  const autoText = [
+    'FSE 完成了登录页改造，结果已放在 dist。',
+    '',
+    '```handoff',
+    'FSE → QAE · FSE-20261207-AUTO-1',
+    '请 QA 验证登录页。',
+    '```',
+  ].join('\n');
+  const events = turnEvents(1, autoText);
   const session = fakeSession('session-auto-1', events);
   onSessionEvent(session, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } });
 
   let list = (await request('GET', '/x-handoff/list')).data;
   assert.equal(list.items.length, 1);
   assert.equal(list.items[0].from_role, 'FSE');
-  assert.equal(list.items[0].to_role, '董事长');
+  assert.equal(list.items[0].to_role, 'QAE');
   assert.equal((await request('GET', '/x-handoff/content?id=' + list.items[0].id)).data.content,
-    'FSE 完成了登录页改造，结果已放在 dist。');
+    autoText);
+
+  const noTarget = fakeSession('session-auto-no-target', turnEvents(2, '没有交接块的工作记录'));
+  onSessionEvent(noTarget, { type: 'turn/end', data: { turn: 2, reason: { kind: 'completed' } } });
+  list = (await request('GET', '/x-handoff/list')).data;
+  assert.equal(list.items.length, 1, 'plain output without a handoff block must not create a chairman card');
 
   onSessionEvent(session, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } });
   list = (await request('GET', '/x-handoff/list')).data;
