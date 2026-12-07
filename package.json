@@ -17,7 +17,7 @@
   },
   "main": "./index.js",
   "scripts": {
-    "test": "node scripts/selftest.mjs && node scripts/routes.test.mjs && node scripts/auto-record.test.mjs && node scripts/attribution.test.mjs && node scripts/license.test.mjs && node scripts/roles.test.mjs"
+    "test": "node scripts/selftest.mjs && node scripts/routes.test.mjs && node scripts/auto-record.test.mjs && node scripts/attribution.test.mjs && node scripts/license.test.mjs && node scripts/roles.test.mjs && node scripts/startup-quota.test.mjs"
   },
   "exports": {
     ".": "./index.js",

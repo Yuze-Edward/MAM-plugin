@@ -10,9 +10,14 @@ import os from 'node:os';
 import path from 'node:path';
 
 const DEFAULT_FILE = path.join(os.homedir(), '.mam', 'monitor-roles.json');
+const CHAIRMAN = '董事长';
 
 function clean(role) {
   return String(role || '').trim().slice(0, 80);
+}
+
+function workRoles(roles) {
+  return (roles || []).map(clean).filter((role) => role && role !== CHAIRMAN);
 }
 
 function same(a, b) {
@@ -42,7 +47,7 @@ export class RoleSelection {
   }
 
   save(roles) {
-    const next = [...new Set((roles || []).map(clean).filter(Boolean))];
+    const next = [...new Set(workRoles(roles))];
     fs.mkdirSync(path.dirname(this.file), { recursive: true });
     const tmp = `${this.file}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(next, null, 2), 'utf8');
@@ -59,12 +64,22 @@ export class RoleSelection {
   }
 
   ensure(available, limit) {
+    const all = [...new Set(workRoles(available))];
     if (this.initialized) {
+      const before = this.current.slice();
+      const current = [...new Set(workRoles(before))];
+      if (current.length !== before.length) {
+        // Legacy files could contain the chairman destination. Remove it.
+        if (!current.length) {
+          const defaults = Number.isInteger(limit) ? all.slice(0, limit) : all.slice();
+          return this.save(defaults);
+        }
+        return this.save(current);
+      }
       const next = Number.isInteger(limit) ? this.current.slice(0, limit) : this.current.slice();
       this.current = next;
       return next;
     }
-    const all = [...new Set((available || []).map(clean).filter(Boolean))];
     if (!all.length) return [];
     const next = Number.isInteger(limit) ? all.slice(0, limit) : all.slice();
     return this.save(next);
@@ -75,7 +90,7 @@ export class RoleSelection {
   }
 
   select(roles, limit) {
-    let next = (roles || []).map(clean).filter((role) => role && role !== '董事长');
+    let next = workRoles(roles);
     next = [...new Set(next)];
     if (Number.isInteger(limit)) next = next.slice(0, limit);
     return this.save(next);

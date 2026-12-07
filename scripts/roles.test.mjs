@@ -11,6 +11,17 @@ const first = new RoleSelection(file);
 assert.deepEqual(first.ensure(['A', 'B'], 6), ['A', 'B']);
 assert.deepEqual(first.ensure(['A', 'B', 'C'], 6), ['A', 'B'], 'defaults must not grow on refresh');
 
+const chairmanFile = path.join(dir, 'chairman.json');
+fs.writeFileSync(chairmanFile, JSON.stringify(['董事长', 'A', 'B', 'C', 'D', 'E', 'F']));
+const chairman = new RoleSelection(chairmanFile);
+assert.deepEqual(chairman.ensure(['董事长', 'A', 'B', 'C', 'D', 'E', 'F'], 6), ['A', 'B', 'C', 'D', 'E', 'F']);
+assert.deepEqual(new RoleSelection(chairmanFile).ensure(['董事长', 'A', 'B', 'C', 'D', 'E', 'F'], 6), ['A', 'B', 'C', 'D', 'E', 'F']);
+
+const freshFile = path.join(dir, 'fresh-chairman.json');
+const fresh = new RoleSelection(freshFile);
+assert.deepEqual(fresh.ensure(['董事长', 'A', 'B', 'C', 'D', 'E', 'F'], 6), ['A', 'B', 'C', 'D', 'E', 'F']);
+assert.deepEqual(new RoleSelection(freshFile).ensure(['董事长', 'A', 'B', 'C', 'D', 'E', 'F'], 6), ['A', 'B', 'C', 'D', 'E', 'F']);
+
 first.select([], 6);
 const empty = new RoleSelection(file);
 assert.deepEqual(empty.ensure(['A', 'B', 'C'], 6), [], 'manual empty selection must survive restart');
