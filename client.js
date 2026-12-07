@@ -1723,6 +1723,7 @@ window.__ModuleLoader__.load({
       const [historyDepth, setHistoryDepth] = useState(3);
       const [roleNames, setRoleNames] = useState({});
       const [configuredRoles, setConfiguredRoles] = useState(null);
+      const [enabledRoles, setEnabledRoles] = useState(null);
       const [roleLimit, setRoleLimit] = useState(6);
       const [totalRoles, setTotalRoles] = useState(null);
       const [rolePanel, setRolePanel] = useState(false);
@@ -1771,6 +1772,7 @@ window.__ModuleLoader__.load({
           setConfiguredRoles(
             last.settings && Array.isArray(last.settings.roles) ? last.settings.roles : null
           );
+          setEnabledRoles(Array.isArray(last.enabledRoles) ? last.enabledRoles : null);
           setRoleLimit(last.roleLimit === null ? null : (Number.isInteger(last.roleLimit) ? last.roleLimit : 6));
           setTotalRoles(Number.isInteger(last.totalRoles) ? last.totalRoles : null);
           if (last.settings && [1, 3, 5].includes(Number(last.settings.historyDepth))) {
@@ -2059,6 +2061,7 @@ window.__ModuleLoader__.load({
           setConfiguredRoles(
             data.settings && Array.isArray(data.settings.roles) ? data.settings.roles : roleDraft
           );
+          setEnabledRoles(Array.isArray(data.enabledRoles) ? data.enabledRoles : roleDraft);
           setRolePanel(false);
           flash(`已保留 ${roleDraft.length} 个角色`);
           await refresh();
@@ -2078,6 +2081,7 @@ window.__ModuleLoader__.load({
             body: JSON.stringify({ roles: null }),
           });
           setConfiguredRoles(null);
+          setEnabledRoles(Array.isArray(data.enabledRoles) ? data.enabledRoles : null);
           setRolePanel(false);
           flash('已恢复自动角色');
           await refresh();
@@ -2136,7 +2140,9 @@ window.__ModuleLoader__.load({
       const KNOWN_ROLES = ['PM', 'OPS', '董事长'];
       const present = new Set(items.map((item) => item.from_role || '未知'));
       let roles;
-      if (Array.isArray(configuredRoles)) {
+      if (Array.isArray(enabledRoles)) {
+        roles = enabledRoles;
+      } else if (Array.isArray(configuredRoles)) {
         roles = configuredRoles;
       } else {
         roles = [...FIXED_ROLES];
@@ -2159,10 +2165,20 @@ window.__ModuleLoader__.load({
         color: roleColor(role),
         items: items.filter((item) => sameRole(item.from_role || '未知', role)),
       }));
+      const historyItems = items.filter(
+        (item) => !roles.some((role) => sameRole(role, item.from_role || '未知'))
+      );
+      if (historyItems.length) {
+        lanes.push({
+          role: '__history__',
+          label: '历史',
+          color: '#8E8E93',
+          items: historyItems,
+          history: true,
+        });
+      }
 
-      const visibleItems = Array.isArray(configuredRoles)
-        ? items.filter((item) => configuredRoles.some((role) => sameRole(role, item.from_role)))
-        : items;
+      const visibleItems = items;
 
       const rolePending = visibleItems.filter(
         (item) => ['pending', 'copied'].includes(item.status) && item.to_role !== '董事长'
@@ -2203,6 +2219,7 @@ window.__ModuleLoader__.load({
           setConfiguredRoles(
             data.settings && Array.isArray(data.settings.roles) ? data.settings.roles : next
           );
+          setEnabledRoles(Array.isArray(data.enabledRoles) ? data.enabledRoles : next);
           flash(`已移除角色 ${label}（任务保留）`);
           await refresh();
         } catch (error) {
@@ -2550,7 +2567,15 @@ window.__ModuleLoader__.load({
                               '×'
                             ),
                           ]
-                        : [
+                        : lane.history
+                          ? [
+                              h(
+                                'span',
+                                { key: 'name', className: 'dsh-handoff-lane-name' },
+                                lane.label
+                              ),
+                            ]
+                          : [
                             h(
                               'span',
                               { key: 'name', className: 'dsh-handoff-lane-name' },
@@ -2822,6 +2847,7 @@ window.__ModuleLoader__.load({
       });
       const [roleNames, setRoleNames] = useState({});
       const [configuredRoles, setConfiguredRoles] = useState(null);
+      const [enabledRoles, setEnabledRoles] = useState(null);
       const [roleLimit, setRoleLimit] = useState(6);
       const [totalRoles, setTotalRoles] = useState(null);
       const [userName, setUserName] = useState('');
@@ -2893,6 +2919,7 @@ window.__ModuleLoader__.load({
           setConfiguredRoles(
             last.settings && Array.isArray(last.settings.roles) ? last.settings.roles : null
           );
+          setEnabledRoles(Array.isArray(last.enabledRoles) ? last.enabledRoles : null);
           setRoleLimit(last.roleLimit === null ? null : (Number.isInteger(last.roleLimit) ? last.roleLimit : 6));
           setTotalRoles(Number.isInteger(last.totalRoles) ? last.totalRoles : null);
           setUserName(typeof last.userName === 'string' ? last.userName : '');
@@ -2915,9 +2942,11 @@ window.__ModuleLoader__.load({
 
       const present = [...new Set(items.map((item) => item.from_role || '未知'))];
       let roles =
-        Array.isArray(configuredRoles)
-          ? configuredRoles
-          : ['CTO', 'QAE', 'FSE', ...present.filter((role) => !['CTO', 'QAE', 'FSE'].includes(role))];
+        Array.isArray(enabledRoles)
+          ? enabledRoles
+          : Array.isArray(configuredRoles)
+            ? configuredRoles
+            : ['CTO', 'QAE', 'FSE', ...present.filter((role) => !['CTO', 'QAE', 'FSE'].includes(role))];
       const allRoleCount = Array.isArray(configuredRoles)
         ? (Number.isInteger(totalRoles) ? totalRoles : configuredRoles.length)
         : roles.length;
@@ -2929,6 +2958,18 @@ window.__ModuleLoader__.load({
         color: roleColor(role),
         items: items.filter((item) => sameRole(item.from_role || '未知', role)),
       }));
+      const historyItems = items.filter(
+        (item) => !roles.some((role) => sameRole(role, item.from_role || '未知'))
+      );
+      if (historyItems.length) {
+        lanes.push({
+          role: '__history__',
+          label: lang === 'en' ? 'History' : '历史',
+          color: '#8E8E93',
+          items: historyItems,
+          history: true,
+        });
+      }
       const rolePending = items.filter(
         (item) => ['pending', 'copied'].includes(item.status) && item.to_role !== '董事长'
       ).length;
@@ -3017,6 +3058,7 @@ window.__ModuleLoader__.load({
           setConfiguredRoles(
             saved.settings && Array.isArray(saved.settings.roles) ? saved.settings.roles : scanPick
           );
+          setEnabledRoles(Array.isArray(saved.enabledRoles) ? saved.enabledRoles : scanPick);
           setScanOpen(false);
           flash(`已保留 ${scanPick.length} 个角色`);
           await load();
@@ -3087,6 +3129,7 @@ window.__ModuleLoader__.load({
               ? data.settings.roles
               : nextRoles
           );
+          setEnabledRoles(Array.isArray(data.enabledRoles) ? data.enabledRoles : nextRoles);
           if (editingRole === role) cancelEditRole();
           flash(`已移除角色 ${roleNames[role] || role}（任务保留）`);
           await load();
@@ -3508,38 +3551,44 @@ window.__ModuleLoader__.load({
                     h(
                       'span',
                       { className: 'dsh-handoff-sidebar-lane-name' },
-                      roleNames[lane.role] || lane.role
+                      lane.history ? lane.label : (roleNames[lane.role] || lane.role)
                     ),
                     h(
                       'span',
                       { className: 'dsh-handoff-sidebar-lane-count' },
                       String(lane.items.length)
                     ),
-                    h(
-                      'button',
-                      {
-                        type: 'button',
-                        className: 'dsh-handoff-sidebar-lane-action',
-                        title: '重命名角色',
-                        'aria-label': `重命名 ${lane.role}`,
-                        onClick: () => startEditRole(lane),
-                      },
-                      h(PencilIcon)
-                    ),
-                    h(
-                      'button',
-                      {
-                        type: 'button',
-                        className: 'dsh-handoff-sidebar-lane-action is-remove',
-                        title: '移除角色（任务保留）',
-                        'aria-label': `移除 ${lane.role}`,
-                        disabled: busy === `remove:${lane.role}`,
-                        onClick: () => removeRole(lane.role),
-                      },
-                      '×'
-                    )
+                    lane.history
+                      ? null
+                      : [
+                          h(
+                            'button',
+                            {
+                              key: 'edit',
+                              type: 'button',
+                              className: 'dsh-handoff-sidebar-lane-action',
+                              title: '重命名角色',
+                              'aria-label': `重命名 ${lane.role}`,
+                              onClick: () => startEditRole(lane),
+                            },
+                            h(PencilIcon)
+                          ),
+                          h(
+                            'button',
+                            {
+                              key: 'remove',
+                              type: 'button',
+                              className: 'dsh-handoff-sidebar-lane-action is-remove',
+                              title: '移除角色（任务保留）',
+                              'aria-label': `移除 ${lane.role}`,
+                              disabled: busy === `remove:${lane.role}`,
+                              onClick: () => removeRole(lane.role),
+                            },
+                            '×'
+                          ),
+                        ]
                   ),
-                  editingRole === lane.role
+                  editingRole === lane.role && !lane.history
                     ? h(
                         'div',
                         { className: 'dsh-handoff-sidebar-lane-edit' },

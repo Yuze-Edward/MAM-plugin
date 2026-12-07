@@ -6,13 +6,15 @@
 
 - Community edition is source-available under `FSL-1.1-Apache-2.0`; the commercial edition is separately licensed.
 - Free Community edition monitors up to **6 active work roles**; 6 is the recommended configuration. More roles require a commercial license.
-- Signed offline license support: `%USERPROFILE%\.mam\license.json`; author/Pro licenses can remove the free role limit. Public key is packaged; private key is never included.
+- Role selection is stored locally; saving a selection does not modify the shared DSH role settings.
+- Disabled roles keep their history in a separate History lane; cards remain viewable and copyable.
+- The public Community build contains **no signed-license verifier and no commercial unlock path**; the private commercial build is separate.
 - In-app free-limit notice in the sidebar and dialog, with a contact address for more roles.
 
 ### Changed
 
 - Version 1.2.6.
-- Role counting ignores the chairman destination and historical cards; disabled roles keep their cards.
+- Role counting ignores the chairman destination and historical cards.
 - Existing cards are not deleted or migrated when the free role limit applies.
 - Prior MIT/Apache-2.0 releases retain their original license rights.
 

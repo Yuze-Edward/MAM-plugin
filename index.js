@@ -13,6 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { HandoffStore, RETENTION_DAYS } from './store.js';
 import { readLicense, roleLimitFor, publicLicenseInfo } from './license.js';
+import { RoleSelection } from './role-selection.js';
 
 export const inject = ['tools', 'webServer', 'systemPrompt'];
 
@@ -227,6 +228,17 @@ export function apply(ctx) {
   const license = readLicense();
   const roleLimit = roleLimitFor(license);
   const licenseInfo = publicLicenseInfo(license);
+  const roleSelection = new RoleSelection();
+  const configuredRoles = store.getSettings().roles;
+  roleSelection.ensure(Array.isArray(configuredRoles) ? configuredRoles : [], roleLimit);
+  const availableRoleNames = async () => {
+    const settings = store.getSettings();
+    const fixed = ['CTO', 'QAE', 'FSE'];
+    const scanned = Array.isArray(settings.roles)
+      ? settings.roles
+      : (await scanRoles(store, ctx)).map((item) => item.role);
+    return [...new Set([...fixed, ...scanned])];
+  };
   const workspaceRoleForSession = (session) => {
     return String(sessionTitleOf(session) || '').trim().slice(0, 40);
   };
@@ -366,7 +378,7 @@ export function apply(ctx) {
 
     const title = sessionTitleOf(session);
     const role = roleForSession(session);
-    if (!role) return;
+    if (!role || !roleSelection.isEnabled(role)) return;
 
     let events = [];
     try {
@@ -449,18 +461,18 @@ export function apply(ctx) {
             const userName = await resolveUserName();
             const settings = store.getSettings();
             store.ensureRoleColors(settings.roles || []);
+            const available = await availableRoleNames();
+            const enabledRoles = roleSelection.ensure(available, roleLimit);
             const nextSettings = store.getSettings();
-            if (Array.isArray(nextSettings.roles) && roleLimit !== null && nextSettings.roles.length > roleLimit) {
-              nextSettings.roles = nextSettings.roles.slice(0, roleLimit);
-            }
             sendJson(res, {
               items: store.list(limit, Number(url.searchParams.get('offset')) || 0),
               counts: store.counts(),
               settings: nextSettings,
+              enabledRoles,
               retentionDays: RETENTION_DAYS,
               userName,
               roleLimit,
-              totalRoles: Array.isArray(store.getSettings().roles) ? store.getSettings().roles.length : null,
+              totalRoles: available.length,
               license: licenseInfo,
             });
             return;
@@ -586,9 +598,11 @@ export function apply(ctx) {
             const roles = await scanRoles(store, ctx);
             const settings = store.getSettings();
             store.ensureRoleColors(settings.roles || []);
+            const enabledRoles = roleSelection.ensure(roles.map((item) => item.role), roleLimit);
             sendJson(res, {
               roles,
-              selected: settings.roles,
+              selected: enabledRoles,
+              enabledRoles,
               auto: settings.roles === null,
               colors: store.getRoleColors(),
               roleLimit,
@@ -611,16 +625,29 @@ export function apply(ctx) {
               return;
             }
             try {
-              if (Array.isArray(body.roles) && roleLimit !== null && body.roles.length > roleLimit) {
+              const requested = Array.isArray(body.roles)
+                ? [...new Set(body.roles.filter((role) => role !== '董事长'))]
+                : null;
+              if (requested && roleLimit !== null && requested.length > roleLimit) {
                 sendJson(res, {
                   error: `免费版最多保留 ${roleLimit} 个监控角色；更多角色需要商业授权，请联系作者。 / Free edition supports up to ${roleLimit} roles; more roles require a commercial license.`,
                   roleLimit,
                 }, 403);
                 return;
               }
-              const settings = store.setRoles(body.roles);
-              store.ensureRoleColors(settings.roles || []);
-              sendJson(res, { ok: true, settings: store.getSettings(), selected: settings.roles, roleLimit, license: licenseInfo });
+              const available = await availableRoleNames();
+              if (requested === null) roleSelection.clear();
+              const enabledRoles = requested === null
+                ? roleSelection.ensure(available, roleLimit)
+                : roleSelection.select(requested, available, roleLimit);
+              sendJson(res, {
+                ok: true,
+                settings: store.getSettings(),
+                selected: enabledRoles,
+                enabledRoles,
+                roleLimit,
+                license: licenseInfo,
+              });
             } catch (error) {
               sendJson(res, { error: String(error && error.message ? error.message : error) }, 400);
             }

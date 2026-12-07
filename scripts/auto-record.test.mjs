@@ -8,7 +8,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
-import { apply } from '../index.js';
+
+process.env.MAM_ROLES_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mam-auto-roles-')), 'roles.json');
+const { apply } = await import('../index.js');
 
 process.env.DSH_HANDOFF_DB = ':memory:';
 delete process.env.DSH_HANDOFF_AUTO_RECORD;
@@ -60,10 +62,10 @@ async function request(method, url, body) {
   return { status, data };
 }
 
-function fakeSession(id, events) {
+function fakeSession(id, events, agentPreset = 'FSE') {
   return {
     id,
-    header: { agentPreset: 'FSE' },
+    header: { agentPreset },
     snapshotEvents: () => events,
   };
 }
@@ -214,6 +216,11 @@ try {
     await request('POST', '/x-handoff/clear', '{"confirm":true}');
 
   await request('POST', '/x-handoff/roles', '{"roles":["FSE"]}');
+
+  const hiddenSession = fakeSession('session-ops', turnEvents(1, 'hidden output'), 'MAMOP');
+  onSessionEvent(hiddenSession, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } });
+  let hiddenList = (await request('GET', '/x-handoff/list')).data;
+  assert.equal(hiddenList.items.length, 0, 'disabled roles must not auto-create cards');
 
   const events = turnEvents(1, 'FSE 完成了登录页改造，结果已放在 dist。');
   const session = fakeSession('session-auto-1', events);

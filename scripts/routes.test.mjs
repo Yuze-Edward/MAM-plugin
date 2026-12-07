@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 process.env.MAM_LICENSE_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mam-routes-')), 'missing.json');
+process.env.MAM_ROLES_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mam-routes-')), 'roles.json');
 const { apply } = await import('../index.js');
 
 process.env.DSH_HANDOFF_DB = ':memory:';
@@ -46,6 +47,14 @@ try {
   const tooMany = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
   const rejected = await request('POST', '/x-handoff/roles', JSON.stringify({ roles: tooMany }));
   assert.equal(rejected.status, 403, 'free edition rejects more than 6 roles');
+  const sixPlusChairman = ['A', 'B', 'C', 'D', 'E', 'F', '董事长'];
+  const accepted = await request('POST', '/x-handoff/roles', JSON.stringify({ roles: sixPlusChairman }));
+  assert.equal(accepted.status, 200, 'chairman does not count toward the six-role quota');
+  assert.equal(accepted.data.enabledRoles.length, 6);
+  assert.ok(!accepted.data.enabledRoles.includes('董事长'));
+  const afterSelection = (await request('GET', '/x-handoff/list')).data;
+  assert.deepEqual(afterSelection.enabledRoles, accepted.data.enabledRoles);
+  assert.equal(afterSelection.settings.roles, null, 'manual selection must not write shared roles');
   for (const recipient of ['QAE', 'OPS']) {
     await tool.execute({ from: 'CTO', to: recipient, refId: 'example', content: 'sample' });
   }

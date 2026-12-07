@@ -30,7 +30,7 @@
     "index.js",
     "store.js",
     "license.js",
-    "license-public.pem",
+    "role-selection.js",
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",

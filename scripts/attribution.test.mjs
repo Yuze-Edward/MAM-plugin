@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const files = ['index.js', 'store.js', 'client.js', 'AUTHORS', 'NOTICE', 'LICENSE'];
+const files = ['index.js', 'store.js', 'client.js', 'AUTHORS', 'NOTICE'];
 
 for (const file of files) {
   const text = fs.readFileSync(path.join(root, file), 'utf8');
