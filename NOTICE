@@ -1,9 +1,10 @@
-DSH Handoff / 多任务监管器
-Copyright 2026 Yuze_Edward
+MAM — Multi-Agent Monitor
+Copyright (c) 2026 Yuze_Edward
 
 This product includes software developed by Yuze_Edward.
 
-The community core is licensed under the Apache License, Version 2.0.
-See LICENSE, LICENSING.md, COMMERCIAL.md, and TRADEMARK.md.
+The community edition is licensed under FSL-1.1-Apache-2.0. See LICENSE.
+The commercial edition is separately licensed. See COMMERCIAL.md.
 
-The logo is not licensed for reuse outside this project; see docs/LOGO.md.
+Prior releases distributed under MIT or Apache-2.0 retain those licenses.
+The project name and logo are not licensed for reuse. See TRADEMARK.md.

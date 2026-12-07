@@ -1,7 +1,7 @@
 /*
  * DSH Handoff self-test — Author: Yuze_Edward
  * Copyright (c) 2026 Yuze_Edward
- * SPDX-License-Identifier: Apache-2.0
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

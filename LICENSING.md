@@ -1,38 +1,45 @@
 # Licensing
 
-DSH Handoff uses an **open-core** model.
+MAM uses a **source-available community edition + separate commercial edition** model.
 
-## Community core
+## Community
 
-- License: **Apache License 2.0**
-- See `LICENSE`.
-- You may use, modify, distribute, and commercialize the community core under Apache-2.0.
-- Apache-2.0 includes a patent grant and does not grant trademark rights.
+- License: **FSL-1.1-Apache-2.0**
+- Source is available.
+- Free edition supports up to **6 active monitored roles**.
+- You may use, copy, modify, and redistribute for any Permitted Purpose.
+- You may not make the Software available as a competing commercial product or service.
+- After the second anniversary of a release, that release also becomes available under Apache-2.0.
+- FSL is **not** an OSI open-source license; describe it as source-available.
 
 ## Commercial edition
 
-The commercial edition is separately licensed and is **not** covered by Apache-2.0.
+The commercial edition is separately licensed and is **not** covered by FSL.
 
-It is intended for organizations that need things such as:
+It is intended for:
 
-- enterprise deployment and team administration
-- SSO, audit, compliance, and policy controls
-- managed relay/hosting
-- priority support, SLA, or custom development
-- terms that differ from Apache-2.0
+- more than 6 monitored roles
+- team/multi-machine deployment
+- SSO, audit, and policy controls
+- integrations and managed hosting
+- priority support/SLA and custom development
 
-Commercial licensing is available under a separate written agreement. See `COMMERCIAL.md`.
-
-## Important distinction
-
-Apache-2.0 already permits commercial use of the community core. The commercial edition is a separate product/licensing offer for enterprise capabilities and services; it does not retroactively restrict the Apache-2.0 core.
+Commercial licensing is a separate written agreement. See `COMMERCIAL.md`.
 
 ## Contributions
 
-External contributions require a signed Contributor License Agreement (`CLA.md`) so the project can continue to offer both the community core and a commercial edition. Do not contribute code you cannot license on those terms.
+External contributions require the CLA in `CLA.md` so the project can offer both
+the source-available community edition and the commercial edition.
 
 ## Trademark
 
-The Apache-2.0 license does not grant permission to use the project name or logo. See `TRADEMARK.md`.
+FSL does not grant permission to use the project name or logo. See `TRADEMARK.md`.
 
-This document is a project policy summary, not legal advice. Have counsel review the final commercial agreement and CLA before publication.
+## Prior releases
+
+Earlier releases distributed under MIT or Apache-2.0 retain those licenses.
+Changing the license for a new version does not revoke rights in copies already
+distributed under an earlier license.
+
+This document is a project policy summary, not legal advice. Have counsel review
+the final EULA and CLA before publication.

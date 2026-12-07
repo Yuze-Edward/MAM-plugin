@@ -2,7 +2,7 @@
  * DSH Handoff / 多任务监管器 — storage and migration core
  * Copyright (c) 2026 Yuze_Edward
  * Author: Yuze_Edward
- * SPDX-License-Identifier: Apache-2.0
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
  */
 import fs from 'node:fs';
 import path from 'node:path';

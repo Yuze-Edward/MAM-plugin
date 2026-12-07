@@ -2,7 +2,7 @@
 
 <img src="icon.svg" alt="MAM（Multi-Agent Monitor）Logo" width="72" align="right" />
 
-> **v1.2.5** · Author: **Yuze_Edward**
+> **v1.2.6** · Author: **Yuze_Edward**
 >
 > [中文](README.zh.md) · [English](README.md)
 
@@ -13,6 +13,16 @@ A human-in-the-loop handoff monitor for multi-agent **DeepSeek Harness**.
 交接库默认保存在本机 `~/.dsh/handoff/handoff.sqlite`，插件不会把卡片正文或会话输出上传到云端。涉及敏感交接时，建议本地运行 DSH 和本插件。
 
 本仓库只包含 DSH 插件，不包含独立的本地桌面程序。如果你要发布配套本地程序，请单独打包/单独仓库，并先移除本机路径、凭据、日志和真实交接数据。
+
+## 免费版与商业授权
+
+免费 Community 版最多支持 **6 个启用监控的工作角色**。插件和配套本地版都以 **6 个为推荐配置**。
+
+如果需要监控 6 个以上角色，需要商业授权。该功能收费，价格和开放方式可能调整；请联系作者 **Yuze_Edward**：**yuze_edward@163.com**。
+
+角色名额按本机启用监控的工作角色计算；董事长收件位和历史卡不占名额。停用某个角色时，不会删除已有卡片。
+
+Community 源码采用 **source-available** 的 `FSL-1.1-Apache-2.0`，不是 OSI 开源许可证。商业版单独授权。此前以 MIT/Apache-2.0 发布的副本仍保留原许可证权利。
 
 ## 两个版本
 
@@ -25,13 +35,13 @@ A human-in-the-loop handoff monitor for multi-agent **DeepSeek Harness**.
 
 升级说明：旧版复制即标转发。升级后旧「已转发」卡一次性转为「已复制」，请核实实际发送情况后确认。每位收件人单独建卡。
 
-### 截图（v1.2.5）
+### 截图（v1.2.6）
 
-![v1.2.5 侧栏监管器](docs/handoff-preview.png)
+![v1.2.6 侧栏监管器](docs/handoff-preview.png)
 
-![v1.2.5 弹窗](docs/handoff-dialog.png)
+![v1.2.6 弹窗](docs/handoff-dialog.png)
 
-![v1.2.5 浮窗](docs/handoff-float.png)
+![v1.2.6 浮窗](docs/handoff-float.png)
 
 [基础交接演示（v1.0，独立浏览器测试环境，虚构任务）](docs/handoff-demo.webm)
 
@@ -277,11 +287,9 @@ npm test
 
 ## License
 
-Community core: **Apache License 2.0** (see `LICENSE`).
+Community 版：**FSL-1.1-Apache-2.0**（source-available；见 `LICENSE`）。
 
-商业授权可咨询：企业功能、支持、定制合作可另行沟通；交付范围与费用以单独书面协议为准。详见 `LICENSING.md` 和 `COMMERCIAL.md`。
-
-The Apache-2.0 license permits commercial use of the community core; the commercial edition is a separate offer, not a restriction on Apache-2.0 rights. The project name and logo are not licensed for reuse; see `TRADEMARK.md`.
+免费版最多 6 个监控角色；6 个以上需要单独商业授权。详见 `LICENSING.md` 和 `COMMERCIAL.md`。
 
 ---
 

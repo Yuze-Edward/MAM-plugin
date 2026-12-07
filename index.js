@@ -2,7 +2,7 @@
  * DSH Handoff / 多任务监管器
  * Copyright (c) 2026 Yuze_Edward
  * Author: Yuze_Edward
- * SPDX-License-Identifier: Apache-2.0
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
  *
  * This attribution notice is part of the source distribution.
  * Apache-2.0 requires retaining copyright and attribution notices
@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { HandoffStore, RETENTION_DAYS } from './store.js';
+import { readLicense, roleLimitFor, publicLicenseInfo } from './license.js';
 
 export const inject = ['tools', 'webServer', 'systemPrompt'];
 
@@ -223,6 +224,9 @@ function publicRow(row) {
 
 export function apply(ctx) {
   const store = new HandoffStore(dbFile());
+  const license = readLicense();
+  const roleLimit = roleLimitFor(license);
+  const licenseInfo = publicLicenseInfo(license);
   const workspaceRoleForSession = (session) => {
     return String(sessionTitleOf(session) || '').trim().slice(0, 40);
   };
@@ -446,12 +450,18 @@ export function apply(ctx) {
             const settings = store.getSettings();
             store.ensureRoleColors(settings.roles || []);
             const nextSettings = store.getSettings();
+            if (Array.isArray(nextSettings.roles) && roleLimit !== null && nextSettings.roles.length > roleLimit) {
+              nextSettings.roles = nextSettings.roles.slice(0, roleLimit);
+            }
             sendJson(res, {
               items: store.list(limit, Number(url.searchParams.get('offset')) || 0),
               counts: store.counts(),
               settings: nextSettings,
               retentionDays: RETENTION_DAYS,
               userName,
+              roleLimit,
+              totalRoles: Array.isArray(store.getSettings().roles) ? store.getSettings().roles.length : null,
+              license: licenseInfo,
             });
             return;
           }
@@ -581,6 +591,9 @@ export function apply(ctx) {
               selected: settings.roles,
               auto: settings.roles === null,
               colors: store.getRoleColors(),
+              roleLimit,
+              totalRoles: roles.length,
+              license: licenseInfo,
             });
             return;
           }
@@ -598,9 +611,16 @@ export function apply(ctx) {
               return;
             }
             try {
+              if (Array.isArray(body.roles) && roleLimit !== null && body.roles.length > roleLimit) {
+                sendJson(res, {
+                  error: `免费版最多保留 ${roleLimit} 个监控角色；更多角色需要商业授权，请联系作者。 / Free edition supports up to ${roleLimit} roles; more roles require a commercial license.`,
+                  roleLimit,
+                }, 403);
+                return;
+              }
               const settings = store.setRoles(body.roles);
               store.ensureRoleColors(settings.roles || []);
-              sendJson(res, { ok: true, settings: store.getSettings(), selected: settings.roles });
+              sendJson(res, { ok: true, settings: store.getSettings(), selected: settings.roles, roleLimit, license: licenseInfo });
             } catch (error) {
               sendJson(res, { error: String(error && error.message ? error.message : error) }, 400);
             }

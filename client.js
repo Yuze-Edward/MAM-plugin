@@ -2,7 +2,7 @@
  * DSH Handoff / 多任务监管器 — client UI
  * Copyright (c) 2026 Yuze_Edward
  * Author: Yuze_Edward
- * SPDX-License-Identifier: Apache-2.0
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
  *
  * Key UI: header entry, handoff board, right-sidebar monitor, floating panel.
  * This notice is part of the source distribution; Apache-2.0 requires
@@ -129,7 +129,7 @@ window.__ModuleLoader__.load({
 
     const LANG_KEY = 'dsh-handoff-language';
     const NOTICE_KEY = 'dsh-handoff-install-notice-version';
-    const PLUGIN_VERSION = '1.2.5';
+    const PLUGIN_VERSION = '1.2.6';
     function readLang() {
       try {
         return window.localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'zh';
@@ -547,6 +547,17 @@ window.__ModuleLoader__.load({
         border-radius: 999px;
         border: 2px solid transparent;
         background-clip: padding-box;
+      }
+      .dsh-handoff-license-banner {
+        margin: 0 0 12px;
+        padding: 9px 12px;
+        border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--accent) 10%, transparent);
+        color: var(--text-2);
+        font-size: 11px;
+        line-height: 1.5;
+        grid-column: 1 / -1;
       }
       .dsh-handoff-lanes {
         display: grid;
@@ -1712,6 +1723,8 @@ window.__ModuleLoader__.load({
       const [historyDepth, setHistoryDepth] = useState(3);
       const [roleNames, setRoleNames] = useState({});
       const [configuredRoles, setConfiguredRoles] = useState(null);
+      const [roleLimit, setRoleLimit] = useState(6);
+      const [totalRoles, setTotalRoles] = useState(null);
       const [rolePanel, setRolePanel] = useState(false);
       const [scanRoles, setScanRoles] = useState([]);
       const [roleDraft, setRoleDraft] = useState([]);
@@ -1758,6 +1771,8 @@ window.__ModuleLoader__.load({
           setConfiguredRoles(
             last.settings && Array.isArray(last.settings.roles) ? last.settings.roles : null
           );
+          setRoleLimit(last.roleLimit === null ? null : (Number.isInteger(last.roleLimit) ? last.roleLimit : 6));
+          setTotalRoles(Number.isInteger(last.totalRoles) ? last.totalRoles : null);
           if (last.settings && [1, 3, 5].includes(Number(last.settings.historyDepth))) {
             setHistoryDepth(Number(last.settings.historyDepth));
           }
@@ -2132,6 +2147,11 @@ window.__ModuleLoader__.load({
           if (!roles.includes(role)) roles.push(role);
         }
       }
+      const allRoleCount = Array.isArray(configuredRoles)
+        ? (Number.isInteger(totalRoles) ? totalRoles : configuredRoles.length)
+        : roles.length;
+      if (Number.isInteger(roleLimit)) roles = roles.slice(0, roleLimit);
+      const limitHit = Number.isInteger(roleLimit) && allRoleCount > roleLimit;
       ensureClientRoleColors(roles);
       const lanes = roles.map((role) => ({
         role,
@@ -2379,7 +2399,7 @@ window.__ModuleLoader__.load({
                     'div',
                     { className: 'dsh-handoff-titleline' },
                     h('span', { className: 'dsh-handoff-title' }, '多任务监管器'),
-                    h('span', { className: 'dsh-handoff-version' }, 'v1.2.5')
+                    h('span', { className: 'dsh-handoff-version' }, `v${PLUGIN_VERSION}`)
                   ),
                   h('div', { className: 'dsh-handoff-stats' }, summary)
                 )
@@ -2451,6 +2471,15 @@ window.__ModuleLoader__.load({
             h(
               'div',
               { className: 'dsh-handoff-content' },
+              limitHit
+                ? h(
+                    'div',
+                    { className: 'dsh-handoff-license-banner' },
+                    lang === 'en'
+                      ? `Free edition supports up to ${roleLimit} monitored roles. ${roleLimit} is the recommended setup. More roles require a commercial license; contact the author.`
+                      : `免费版最多监控 ${roleLimit} 个角色，${roleLimit} 个是推荐配置。更多角色需要商业授权，请联系作者。`
+                  )
+                : null,
               rolePanel ? rolePanelView() : null,
               !rolePanel && lanes.length === 0
                 ? h(
@@ -2793,6 +2822,8 @@ window.__ModuleLoader__.load({
       });
       const [roleNames, setRoleNames] = useState({});
       const [configuredRoles, setConfiguredRoles] = useState(null);
+      const [roleLimit, setRoleLimit] = useState(6);
+      const [totalRoles, setTotalRoles] = useState(null);
       const [userName, setUserName] = useState('');
       const [historyDepth, setHistoryDepth] = useState(3);
       const [keepForever, setKeepForever] = useState(false);
@@ -2862,6 +2893,8 @@ window.__ModuleLoader__.load({
           setConfiguredRoles(
             last.settings && Array.isArray(last.settings.roles) ? last.settings.roles : null
           );
+          setRoleLimit(last.roleLimit === null ? null : (Number.isInteger(last.roleLimit) ? last.roleLimit : 6));
+          setTotalRoles(Number.isInteger(last.totalRoles) ? last.totalRoles : null);
           setUserName(typeof last.userName === 'string' ? last.userName : '');
           setKeepForever(Boolean(last.settings && last.settings.keepForever));
           if (Number(last.retentionDays) > 0) setRetentionDays(Number(last.retentionDays));
@@ -2881,10 +2914,15 @@ window.__ModuleLoader__.load({
       }, [load, tab.visible]);
 
       const present = [...new Set(items.map((item) => item.from_role || '未知'))];
-      const roles =
+      let roles =
         Array.isArray(configuredRoles)
           ? configuredRoles
           : ['CTO', 'QAE', 'FSE', ...present.filter((role) => !['CTO', 'QAE', 'FSE'].includes(role))];
+      const allRoleCount = Array.isArray(configuredRoles)
+        ? (Number.isInteger(totalRoles) ? totalRoles : configuredRoles.length)
+        : roles.length;
+      if (Number.isInteger(roleLimit)) roles = roles.slice(0, roleLimit);
+      const limitHit = Number.isInteger(roleLimit) && allRoleCount > roleLimit;
       ensureClientRoleColors(roles);
       const lanes = roles.map((role) => ({
         role,
@@ -3271,7 +3309,7 @@ window.__ModuleLoader__.load({
                 'div',
                 { className: 'dsh-handoff-sidebar-titleline' },
                 h('span', { className: 'dsh-handoff-sidebar-title' }, '多任务监管器'),
-                h('span', { className: 'dsh-handoff-sidebar-version' }, 'v1.2.5')
+                h('span', { className: 'dsh-handoff-sidebar-version' }, `v${PLUGIN_VERSION}`)
               ),
               h(
                 'div',
@@ -3444,6 +3482,15 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'dsh-handoff-sidebar-board' },
+          limitHit
+            ? h(
+                'div',
+                { className: 'dsh-handoff-license-banner' },
+                lang === 'en'
+                  ? `Free edition supports up to ${roleLimit} monitored roles. ${roleLimit} is the recommended setup. More roles require a commercial license; contact the author.`
+                  : `免费版最多监控 ${roleLimit} 个角色，${roleLimit} 个是推荐配置。更多角色需要商业授权，请联系作者。`
+              )
+            : null,
           loadError
             ? h('div', { className: 'dsh-handoff-sidebar-empty' }, loadError)
             : lanes.map((lane) =>

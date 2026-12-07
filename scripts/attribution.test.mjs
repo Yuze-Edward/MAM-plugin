@@ -1,7 +1,7 @@
 /*
  * DSH Handoff attribution guard — Author: Yuze_Edward
  * Copyright (c) 2026 Yuze_Edward
- * SPDX-License-Identifier: Apache-2.0
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,7 +19,7 @@ for (const file of files) {
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 assert.ok(pkg.author.includes('Yuze_Edward'));
 assert.ok(pkg.author.includes('yuze_edward@163.com'));
-assert.equal(pkg.license, 'Apache-2.0');
+assert.equal(pkg.license, 'FSL-1.1-Apache-2.0');
 
 const client = fs.readFileSync(path.join(root, 'client.js'), 'utf8');
 assert.ok(client.includes('Y our handoffs stay human.'));

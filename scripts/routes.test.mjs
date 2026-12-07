@@ -1,11 +1,16 @@
 /*
  * DSH Handoff routes test — Author: Yuze_Edward
  * Copyright (c) 2026 Yuze_Edward
- * SPDX-License-Identifier: Apache-2.0
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
  */
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
-import { apply } from '../index.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+process.env.MAM_LICENSE_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mam-routes-')), 'missing.json');
+const { apply } = await import('../index.js');
 
 process.env.DSH_HANDOFF_DB = ':memory:';
 delete process.env.DSH_HANDOFF_PROTOCOL;
@@ -36,6 +41,11 @@ async function request(method, url, body, extra = {}) {
 
 try {
   assert.equal(route.auth, 'required');
+  const roleInfo = (await request('GET', '/x-handoff/roles')).data;
+  assert.equal(roleInfo.roleLimit, 6, 'free edition role limit is 6');
+  const tooMany = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+  const rejected = await request('POST', '/x-handoff/roles', JSON.stringify({ roles: tooMany }));
+  assert.equal(rejected.status, 403, 'free edition rejects more than 6 roles');
   for (const recipient of ['QAE', 'OPS']) {
     await tool.execute({ from: 'CTO', to: recipient, refId: 'example', content: 'sample' });
   }

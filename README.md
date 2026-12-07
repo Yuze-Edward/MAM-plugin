@@ -2,7 +2,7 @@
 
 <img src="icon.svg" alt="MAM (Multi-Agent Monitor) logo" width="72" align="right" />
 
-> **v1.2.5** · Author: **Yuze_Edward**
+> **v1.2.6** · Author: **Yuze_Edward**
 >
 > [English](README.md) · [中文](README.zh.md)
 
@@ -13,6 +13,16 @@ A human-in-the-loop handoff monitor for multi-agent **DeepSeek Harness**.
 The handoff database lives on this machine (`~/.dsh/handoff/handoff.sqlite` by default). The plugin does not upload card content or session output to a cloud service. For sensitive handoffs, run DSH and this plugin locally.
 
 This repository ships the DSH plugin; it does not include a separate local desktop application. If you publish a companion program, keep it in its own package or repository and remove local paths, credentials, logs, and real handoff data first.
+
+## Free edition and commercial license
+
+The free Community edition supports up to **6 monitored work roles**. **6 is the recommended setup** for the plugin and the companion local edition.
+
+If you need to monitor more than 6 roles, a commercial license is required. This is a paid feature; pricing and availability may evolve. Contact **Yuze_Edward** at **yuze_edward@163.com**.
+
+Role counting is per machine and only covers active monitored work roles. The chairman destination and historical cards do not count. Existing cards are not deleted when a role is disabled.
+
+Community source is **source-available** under `FSL-1.1-Apache-2.0` (not OSI open source). The commercial edition is separately licensed. Earlier MIT/Apache-2.0 copies retain their original rights.
 
 ## Editions
 
@@ -25,13 +35,13 @@ It is the human supervision layer for multi-role work: roles produce content, yo
 
 Upgrade: older releases treated copies as forwarded. Those cards are migrated once to copied for manual confirmation. Create a separate card per recipient.
 
-### Screenshots (v1.2.5)
+### Screenshots (v1.2.6)
 
-![v1.2.5 sidebar monitor](docs/handoff-en-preview.png)
+![v1.2.6 sidebar monitor](docs/handoff-en-preview.png)
 
-![v1.2.5 dialog](docs/handoff-en-dialog.png)
+![v1.2.6 dialog](docs/handoff-en-dialog.png)
 
-![v1.2.5 floating panel](docs/handoff-en-float.png)
+![v1.2.6 floating panel](docs/handoff-en-float.png)
 
 [Basic handoff walkthrough (v1.0, isolated browser fixture, sample tasks)](docs/handoff-demo.webm)
 
@@ -277,11 +287,9 @@ npm test
 
 ## License
 
-Community core: **Apache License 2.0** (see `LICENSE`).
+Community edition: **FSL-1.1-Apache-2.0** (source-available; see `LICENSE`).
 
-Commercial licensing inquiries are welcome for enterprise features, support, and custom terms. Delivery scope and fees are subject to a separate written agreement. See `LICENSING.md` and `COMMERCIAL.md`.
-
-Apache-2.0 permits commercial use of the community core; the commercial edition is a separate offer, not a restriction on Apache-2.0 rights. The project name and logo are not licensed for reuse; see `TRADEMARK.md`.
+The free edition supports up to 6 monitored roles. More than 6 roles requires a separate commercial license. See `LICENSING.md` and `COMMERCIAL.md`.
 
 ---
 
