@@ -483,6 +483,20 @@ export function apply(ctx) {
             return row ? sendJson(res, { content: row.content }) : sendJson(res, { error: 'not-found' }, 404);
           }
 
+          if (req.method === 'GET' && pathname === '/x-handoff/export') {
+            const items = [];
+            for (let offset = 0; offset < 10000; offset += 200) {
+              const page = store.list(200, offset);
+              for (const row of page) {
+                const full = store.get(row.id);
+                if (full) items.push({ ...publicRow(full), content: full.content });
+              }
+              if (page.length < 200) break;
+            }
+            sendJson(res, { exported_at: new Date().toISOString(), items });
+            return;
+          }
+
           if (req.method === 'GET' && pathname === '/x-handoff/settings') {
             sendJson(res, { settings: store.getSettings(), retentionDays: RETENTION_DAYS });
             return;

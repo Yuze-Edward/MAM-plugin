@@ -60,6 +60,9 @@ try {
   }
   const list = () => request('GET', '/x-handoff/list');
   const [a,b] = (await list()).data.items;
+  const exported = (await request('GET', '/x-handoff/export')).data;
+  assert.equal(exported.items.length, 2);
+  assert.equal(exported.items.find((item) => item.id === a.id).content, 'sample');
   assert.equal(a.content, undefined);
   assert.equal((await request('GET', '/x-handoff/content?id=' + a.id)).data.content, 'sample');
   const action = (id, action) => request('POST', '/x-handoff/action', JSON.stringify({ id, action }));

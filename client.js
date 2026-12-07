@@ -2016,6 +2016,22 @@ window.__ModuleLoader__.load({
         }
       };
 
+      const exportCards = async () => {
+        try {
+          const data = await requestJson('/x-handoff/export');
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `mam-handoff-export-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          flash(lang === 'en' ? 'Handoff cards exported' : '已导出交接卡');
+        } catch (error) {
+          flash(`${lang === 'en' ? 'Export failed' : '导出失败'}：${error.message}`);
+        }
+      };
+
       const openRolePanel = async () => {
         setRolePanel(true);
         await loadRoleScan();
@@ -2443,6 +2459,16 @@ window.__ModuleLoader__.load({
                   { type: 'button', className: 'dsh-handoff-tool', onClick: refresh },
                   h(RefreshIcon),
                   h('span', null, '刷新')
+                ),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dsh-handoff-tool',
+                    onClick: exportCards,
+                    title: '导出全部交接卡（含停用角色）',
+                  },
+                  h('span', null, '导出')
                 ),
                 h(
                   'button',
@@ -3010,6 +3036,22 @@ window.__ModuleLoader__.load({
         setFloatOpacity(writeFloatOpacity(value));
       };
 
+      const exportCards = async () => {
+        try {
+          const data = await requestJson('/x-handoff/export');
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `mam-handoff-export-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          flash(lang === 'en' ? 'Handoff cards exported' : '已导出交接卡');
+        } catch (error) {
+          flash(`${lang === 'en' ? 'Export failed' : '导出失败'}：${error.message}`);
+        }
+      };
+
       const openScanPanel = async () => {
         setBusy('scan');
         try {
@@ -3444,6 +3486,16 @@ window.__ModuleLoader__.load({
               'button',
               { type: 'button', className: 'dsh-handoff-sidebar-tool', onClick: load },
               '刷新'
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsh-handoff-sidebar-tool',
+                onClick: exportCards,
+                title: '导出全部交接卡（含停用角色）',
+              },
+              '导出'
             )
           )
         ),
