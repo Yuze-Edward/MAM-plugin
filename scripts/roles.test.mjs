@@ -12,10 +12,20 @@ assert.deepEqual(first.ensure(['A', 'B'], 6), ['A', 'B']);
 assert.deepEqual(first.ensure(['A', 'B', 'C'], 6), ['A', 'B'], 'defaults must not grow on refresh');
 
 const chairmanFile = path.join(dir, 'chairman.json');
-fs.writeFileSync(chairmanFile, JSON.stringify(['董事长', 'A', 'B', 'C', 'D', 'E', 'F']));
+fs.writeFileSync(chairmanFile, JSON.stringify(['董事长', 'A', 'B', 'C', 'D', 'E', 'F', 'G']));
 const chairman = new RoleSelection(chairmanFile);
-assert.deepEqual(chairman.ensure(['董事长', 'A', 'B', 'C', 'D', 'E', 'F'], 6), ['A', 'B', 'C', 'D', 'E', 'F']);
-assert.deepEqual(new RoleSelection(chairmanFile).ensure(['董事长', 'A', 'B', 'C', 'D', 'E', 'F'], 6), ['A', 'B', 'C', 'D', 'E', 'F']);
+assert.deepEqual(chairman.ensure(['A', 'B', 'C', 'D', 'E', 'F', 'G'], 6), ['A', 'B', 'C', 'D', 'E', 'F']);
+assert.equal(chairman.isEnabled('G'), false);
+assert.deepEqual(JSON.parse(fs.readFileSync(chairmanFile, 'utf8')), ['A', 'B', 'C', 'D', 'E', 'F']);
+assert.deepEqual(new RoleSelection(chairmanFile).ensure(['A', 'B', 'C', 'D', 'E', 'F', 'G'], 6), ['A', 'B', 'C', 'D', 'E', 'F']);
+
+const onlyChairmanFile = path.join(dir, 'only-chairman.json');
+fs.writeFileSync(onlyChairmanFile, JSON.stringify(['董事长']));
+const onlyChairman = new RoleSelection(onlyChairmanFile);
+assert.deepEqual(onlyChairman.ensure([], 6), []);
+assert.deepEqual(JSON.parse(fs.readFileSync(onlyChairmanFile, 'utf8')), ['董事长'], 'legacy chairman-only file must not become explicit empty');
+assert.deepEqual(onlyChairman.ensure(['C', 'D'], 6), ['C', 'D']);
+assert.deepEqual(JSON.parse(fs.readFileSync(onlyChairmanFile, 'utf8')), ['C', 'D']);
 
 const freshFile = path.join(dir, 'fresh-chairman.json');
 const fresh = new RoleSelection(freshFile);

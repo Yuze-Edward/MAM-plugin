@@ -33,6 +33,7 @@ export class RoleSelection {
   constructor(file = process.env.MAM_ROLES_FILE || DEFAULT_FILE) {
     this.file = file;
     this.initialized = false;
+    this.legacyChairman = false;
     this.current = [];
     try {
       const parsed = JSON.parse(fs.readFileSync(this.file, 'utf8'));
@@ -40,6 +41,7 @@ export class RoleSelection {
       if (list !== null) {
         this.initialized = true;
         this.current = list;
+        this.legacyChairman = list.includes(CHAIRMAN);
       }
     } catch {
       /* no file yet, or corrupt file: treat as uninitialized */
@@ -54,6 +56,7 @@ export class RoleSelection {
     fs.renameSync(tmp, this.file);
     this.current = next;
     this.initialized = true;
+    this.legacyChairman = false;
     return next;
   }
 
@@ -61,15 +64,30 @@ export class RoleSelection {
     try { fs.rmSync(this.file, { force: true }); } catch { /* ignore */ }
     this.current = [];
     this.initialized = false;
+    this.legacyChairman = false;
   }
 
   ensure(available, limit) {
     const all = [...new Set(workRoles(available))];
+    if (this.legacyChairman) {
+      const work = [...new Set(workRoles(this.current))];
+      if (work.length) {
+        const next = Number.isInteger(limit) ? work.slice(0, limit) : work.slice();
+        return this.save(next);
+      }
+      if (!all.length) {
+        // Legacy file only held the chairman slot. Do not persist [] yet:
+        // wait until a real available-role list exists.
+        this.current = [];
+        return [];
+      }
+      const next = Number.isInteger(limit) ? all.slice(0, limit) : all.slice();
+      return this.save(next);
+    }
     if (this.initialized) {
       const before = this.current.slice();
       const current = [...new Set(workRoles(before))];
       if (current.length !== before.length) {
-        // Legacy files could contain the chairman destination. Remove it.
         if (!current.length) {
           const defaults = Number.isInteger(limit) ? all.slice(0, limit) : all.slice();
           return this.save(defaults);

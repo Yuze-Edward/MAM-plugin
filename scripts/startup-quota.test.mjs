@@ -57,5 +57,21 @@ const roles2 = await request(second.route, '/x-handoff/roles');
 assert.deepEqual(roles2.enabledRoles, ['A', 'B', 'C', 'D', 'E', 'F']);
 second.dispose();
 
+// Legacy chairman-only file with no shared role configuration must wait for
+// available roles, then migrate without persisting a manual empty selection.
+const db2 = path.join(dir, 'handoff-null.sqlite');
+const legacyRoles = path.join(dir, 'legacy-chairman-only.json');
+const emptySeed = new HandoffStore(db2);
+emptySeed.db.close();
+fs.writeFileSync(legacyRoles, JSON.stringify(['董事长']));
+process.env.DSH_HANDOFF_DB = db2;
+process.env.MAM_ROLES_FILE = legacyRoles;
+const third = await boot();
+const list3 = await request(third.route, '/x-handoff/list');
+assert.ok(list3.enabledRoles.length > 0, 'legacy chairman-only file must initialize once roles are available');
+assert.deepEqual(list3.settings.roles, null);
+assert.notDeepEqual(JSON.parse(fs.readFileSync(legacyRoles, 'utf8')), []);
+third.dispose();
+
 fs.rmSync(dir, { recursive: true, force: true });
 console.log('startup quota checks ok');
