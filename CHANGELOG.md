@@ -4,7 +4,7 @@
 
 ### Added
 
-- Community edition is source-available under `FSL-1.1-Apache-2.0`; the commercial edition is separately licensed.
+- Community edition is source-available under `FSL-1.1-ALv2`; the commercial edition is separately licensed.
 - Free Community edition monitors up to **6 active work roles**; 6 is the recommended configuration. More roles require a commercial license.
 - Role selection is stored locally; saving a selection does not modify the shared DSH role settings.
 - Disabled roles keep their history in a separate History lane; cards remain viewable and copyable.

@@ -22,7 +22,7 @@ A human-in-the-loop handoff monitor for multi-agent **DeepSeek Harness**.
 
 角色名额按本机启用监控的工作角色计算；董事长收件位和历史卡不占名额。停用某个角色时，不会删除已有卡片。
 
-Community 源码采用 **source-available** 的 `FSL-1.1-Apache-2.0`，不是 OSI 开源许可证。商业版单独授权。此前以 MIT/Apache-2.0 发布的副本仍保留原许可证权利。
+Community 源码采用 **source-available** 的 `FSL-1.1-ALv2`，不是 OSI 开源许可证。商业版单独授权。此前以 MIT/Apache-2.0 发布的副本仍保留原许可证权利。
 
 ## 两个版本
 
@@ -287,7 +287,7 @@ npm test
 
 ## License
 
-Community 版：**FSL-1.1-Apache-2.0**（source-available；见 `LICENSE`）。
+Community 版：**FSL-1.1-ALv2**（source-available；见 `LICENSE`）。
 
 免费版最多 6 个监控角色；6 个以上需要单独商业授权。详见 `LICENSING.md` 和 `COMMERCIAL.md`。
 

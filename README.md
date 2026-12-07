@@ -22,7 +22,7 @@ If you need to monitor more than 6 roles, a commercial license is required. This
 
 Role counting is per machine and only covers active monitored work roles. The chairman destination and historical cards do not count. Existing cards are not deleted when a role is disabled.
 
-Community source is **source-available** under `FSL-1.1-Apache-2.0` (not OSI open source). The commercial edition is separately licensed. Earlier MIT/Apache-2.0 copies retain their original rights.
+Community source is **source-available** under `FSL-1.1-ALv2` (not OSI open source). The commercial edition is separately licensed. Earlier MIT/Apache-2.0 copies retain their original rights.
 
 ## Editions
 
@@ -287,7 +287,7 @@ npm test
 
 ## License
 
-Community edition: **FSL-1.1-Apache-2.0** (source-available; see `LICENSE`).
+Community edition: **FSL-1.1-ALv2** (source-available; see `LICENSE`).
 
 The free edition supports up to 6 monitored roles. More than 6 roles requires a separate commercial license. See `LICENSING.md` and `COMMERCIAL.md`.
 

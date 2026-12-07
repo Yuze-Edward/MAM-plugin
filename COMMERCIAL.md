@@ -1,6 +1,6 @@
 # Commercial licensing
 
-The MAM community edition is source-available under **FSL-1.1-Apache-2.0**.
+The MAM community edition is source-available under **FSL-1.1-ALv2**.
 
 Commercial licensing is available for organizations that need:
 

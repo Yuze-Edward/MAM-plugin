@@ -4,7 +4,7 @@ MAM uses a **source-available community edition + separate commercial edition** 
 
 ## Community
 
-- License: **FSL-1.1-Apache-2.0**
+- License: **FSL-1.1-ALv2**
 - Source is available.
 - Free edition supports up to **6 active monitored roles**.
 - You may use, copy, modify, and redistribute for any Permitted Purpose.

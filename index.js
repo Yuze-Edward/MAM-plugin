@@ -464,8 +464,19 @@ export function apply(ctx) {
             const available = await availableRoleNames();
             const enabledRoles = roleSelection.ensure(available, roleLimit);
             const nextSettings = store.getSettings();
+            const historyItems = [];
+            for (let offset = 0; ; offset += 200) {
+              const page = store.listAll(200, offset);
+              for (const row of page) {
+                if (!['pending', 'copied', 'forwarded'].includes(row.status)) {
+                  historyItems.push(publicRow(row));
+                }
+              }
+              if (page.length < 200) break;
+            }
             sendJson(res, {
               items: store.list(limit, Number(url.searchParams.get('offset')) || 0),
+              historyItems,
               counts: store.counts(),
               settings: nextSettings,
               enabledRoles,
@@ -485,15 +496,15 @@ export function apply(ctx) {
 
           if (req.method === 'GET' && pathname === '/x-handoff/export') {
             const items = [];
-            for (let offset = 0; offset < 10000; offset += 200) {
-              const page = store.list(200, offset);
+            for (let offset = 0; ; offset += 200) {
+              const page = store.listAll(200, offset);
               for (const row of page) {
                 const full = store.get(row.id);
                 if (full) items.push({ ...publicRow(full), content: full.content });
               }
               if (page.length < 200) break;
             }
-            sendJson(res, { exported_at: new Date().toISOString(), items });
+            sendJson(res, { exported_at: new Date().toISOString(), total: items.length, items });
             return;
           }
 
@@ -595,9 +606,6 @@ export function apply(ctx) {
               return sendJson(res, { error: 'invalid-json' }, 400);
             }
             if (body.confirm !== true) return sendJson(res, { error: 'confirmation-required' }, 400);
-            if (body && Array.isArray(body.roles) && body.roles.length) {
-              store.setRoles(body.roles);
-            }
             const cleared = store.clearAll();
             sendJson(res, {
               ok: true,
@@ -653,7 +661,7 @@ export function apply(ctx) {
               if (requested === null) roleSelection.clear();
               const enabledRoles = requested === null
                 ? roleSelection.ensure(available, roleLimit)
-                : roleSelection.select(requested, available, roleLimit);
+                : roleSelection.select(requested, roleLimit);
               sendJson(res, {
                 ok: true,
                 settings: store.getSettings(),

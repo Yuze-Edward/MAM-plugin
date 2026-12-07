@@ -1,6 +1,6 @@
 # Trademark policy
 
-The FSL-1.1-Apache-2.0 license grants copyright and patent rights, but **not** trademark rights.
+The FSL-1.1-ALv2 license grants copyright and patent rights, but **not** trademark rights.
 
 - “DSH Handoff”, “多任务监管器”, and the project logo are names/marks of the project owner.
 - You may use the names to accurately describe the origin of the unmodified community core.

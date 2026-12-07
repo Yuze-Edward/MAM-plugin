@@ -27,7 +27,7 @@
   - 真实项目名、真实角色对话、真实编号
   - token、API key、cookie、session id
 - 本仓库的 README 已用 `<you>` / `<你的工作区>` 占位；本地安装说明里的实际路径不要提交。
-- `LICENSE` 是 **FSL-1.1-Apache-2.0**，版权人是 **Yuze_Edward**；商业企业版另见 `LICENSING.md` / `COMMERCIAL.md`。
+- `LICENSE` 是 **FSL-1.1-ALv2**，版权人是 **Yuze_Edward**；商业企业版另见 `LICENSING.md` / `COMMERCIAL.md`。
 - 如果之前的提交里已经带过个人文件，**删掉文件不等于删掉历史**；用 `git filter-repo` / BFG 清理历史，泄露过的密钥要轮换。
 - `package.json` 里：
 
@@ -83,7 +83,7 @@ DSH 的插件单位是 **bundle 包**，发布前检查：
 
 ## 5. v1.2.6 发布前检查
 
-- [x] `package.json` version `1.2.5`、author `Yuze_Edward`、FSL-1.1-Apache-2.0
+- [x] `package.json` version `1.2.5`、author `Yuze_Edward`、FSL-1.1-ALv2
 - [x] `README.md` / `README.zh.md` 说明用途、适用/不适用、协议、角色管理、数据/API
 - [x] `CHANGELOG.md`
 - [x] `npm test` 通过（临时 SQLite 的建卡/回溯/角色/清空）

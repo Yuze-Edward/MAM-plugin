@@ -1758,6 +1758,7 @@ window.__ModuleLoader__.load({
             offset += batch.length;
           }
           if (!last) return;
+          if (Array.isArray(last.historyItems)) allItems = allItems.concat(last.historyItems);
           setLoadError('');
           setItems(allItems);
           setCounts(last.counts || { pending: 0, forwarded: 0, read: 0 });
@@ -2933,6 +2934,7 @@ window.__ModuleLoader__.load({
             offset += batch.length;
           }
           if (!last) return;
+          if (Array.isArray(last.historyItems)) allItems = allItems.concat(last.historyItems);
           setLoadError('');
           setItems(allItems);
           setCounts(last.counts || {});

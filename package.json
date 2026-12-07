@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Human-in-the-loop handoff monitor for multi-agent DeepSeek Harness.",
   "author": "Yuze_Edward <yuze_edward@163.com>",
-  "license": "FSL-1.1-Apache-2.0",
+  "license": "FSL-1.1-ALv2",
   "keywords": [
     "dsh",
     "deepseek-harness",
@@ -17,7 +17,7 @@
   },
   "main": "./index.js",
   "scripts": {
-    "test": "node scripts/selftest.mjs && node scripts/routes.test.mjs && node scripts/auto-record.test.mjs && node scripts/attribution.test.mjs && node scripts/license.test.mjs"
+    "test": "node scripts/selftest.mjs && node scripts/routes.test.mjs && node scripts/auto-record.test.mjs && node scripts/attribution.test.mjs && node scripts/license.test.mjs && node scripts/roles.test.mjs"
   },
   "exports": {
     ".": "./index.js",

@@ -23,7 +23,7 @@ gpg --verify dsh-handoff-v1.2.6.zip.asc dsh-handoff-v1.2.6.zip
 ## Scope
 
 - The key signs Git commits/tags and the release ZIP SHA-256 signature.
-- It does **not** encrypt source code; the project is FSL-1.1-Apache-2.0 open source.
+- It does **not** encrypt source code; the project is FSL-1.1-ALv2 open source.
 - Private key material is never stored in this repository.
 
 ## Important

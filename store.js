@@ -89,6 +89,11 @@ export class HandoffStore {
       ORDER BY CASE status WHEN 'forwarded' THEN 1 ELSE 0 END, created_at DESC, id DESC
       LIMIT ? OFFSET ?
     `);
+    this.selectAll = this.db.prepare(`
+      SELECT id, ref_id, from_role, to_role, status, created_at, updated_at FROM handoffs
+      ORDER BY created_at DESC, id DESC
+      LIMIT ? OFFSET ?
+    `);
     this.updateStatus = this.db.prepare(
       'UPDATE handoffs SET status = ?, prev_status = ?, updated_at = ? WHERE id = ?'
     );
@@ -122,6 +127,11 @@ export class HandoffStore {
   list(limit = 50, offset = 0) {
     const n = Math.max(1, Math.min(200, Number(limit) || 50));
     return this.selectList.all(Math.trunc(n), Math.max(0, Math.trunc(Number(offset) || 0)));
+  }
+
+  listAll(limit = 200, offset = 0) {
+    const n = Math.max(1, Math.min(200, Number(limit) || 200));
+    return this.selectAll.all(Math.trunc(n), Math.max(0, Math.trunc(Number(offset) || 0)));
   }
 
   counts() {

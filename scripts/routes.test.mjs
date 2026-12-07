@@ -55,6 +55,10 @@ try {
   const afterSelection = (await request('GET', '/x-handoff/list')).data;
   assert.deepEqual(afterSelection.enabledRoles, accepted.data.enabledRoles);
   assert.equal(afterSelection.settings.roles, null, 'manual selection must not write shared roles');
+  await request('POST', '/x-handoff/roles', '{"roles":[]}');
+  assert.deepEqual((await request('GET', '/x-handoff/list')).data.enabledRoles, []);
+  await request('POST', '/x-handoff/roles', '{"roles":["A"]}');
+  assert.deepEqual((await request('GET', '/x-handoff/list')).data.enabledRoles, ['A']);
   for (const recipient of ['QAE', 'OPS']) {
     await tool.execute({ from: 'CTO', to: recipient, refId: 'example', content: 'sample' });
   }
@@ -71,6 +75,11 @@ try {
   assert.equal((await action(a.id,'receive')).status, 400);
   await action(a.id,'forward');
   await action(a.id,'receive');
+  const exportAfterReceive = (await request('GET', '/x-handoff/export')).data;
+  assert.equal(exportAfterReceive.total, 2, 'received cards must still be exported');
+  assert.equal(exportAfterReceive.items.find((item) => item.id === a.id).status, 'received');
+  const historyAfterReceive = (await list()).data.historyItems;
+  assert.ok(historyAfterReceive.some((item) => item.id === a.id), 'received cards must remain available in history');
   assert.equal((await list()).data.items[0].id, b.id);
   assert.equal((await list()).data.counts.received, 1);
   await request('POST','/x-handoff/restore','{"count":1}');

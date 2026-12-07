@@ -1,6 +1,6 @@
 # Release signing
 
-This project is FSL-1.1-Apache-2.0 and uses **Yuze_Edward** as the copyright/author identity.
+This project is FSL-1.1-ALv2 and uses **Yuze_Edward** as the copyright/author identity.
 
 ## Current status
 
@@ -47,6 +47,6 @@ The current key uses only `Yuze_Edward <yuze_edward@163.com>`. Upload `PUBLIC-KE
 ## Important
 
 - GPG signs **who made the commit/tag**; it does not prevent copying code.
-- FSL-1.1-Apache-2.0 requires retaining copyright/attribution notices.
+- FSL-1.1-ALv2 requires retaining copyright/attribution notices.
 - For strong legal evidence, also consider copyright registration and trademark registration.
 - Do not commit private keys.

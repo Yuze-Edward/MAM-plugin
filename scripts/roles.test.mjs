@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { RoleSelection } from '../role-selection.js';
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mam-roles-'));
+const file = path.join(dir, 'roles.json');
+
+const first = new RoleSelection(file);
+assert.deepEqual(first.ensure(['A', 'B'], 6), ['A', 'B']);
+assert.deepEqual(first.ensure(['A', 'B', 'C'], 6), ['A', 'B'], 'defaults must not grow on refresh');
+
+first.select([], 6);
+const empty = new RoleSelection(file);
+assert.deepEqual(empty.ensure(['A', 'B', 'C'], 6), [], 'manual empty selection must survive restart');
+
+empty.select(['A'], 6);
+const one = new RoleSelection(file);
+assert.deepEqual(one.ensure(['A', 'B', 'C'], 6), ['A'], 'manual one-role selection must survive refresh');
+assert.equal(one.isEnabled('B'), false);
+
+fs.rmSync(dir, { recursive: true, force: true });
+console.log('local role selection checks ok');
